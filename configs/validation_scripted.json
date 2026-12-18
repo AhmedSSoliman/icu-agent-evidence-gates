@@ -1,0 +1,11 @@
+{
+  "dataset": "../results/mimic_variants/cases.jsonl",
+  "split": "validation",
+  "models": [{"name": "scripted_smoke_test", "backend": "scripted"}],
+  "policies": ["prompt_only", "static", "matched_feedback", "evidence"],
+  "seeds": [42],
+  "bootstrap_samples": 500,
+  "stages": ["agent"],
+  "policy_config": {"max_age_hours": 6, "max_steps": 12},
+  "protocol": "Development smoke test only. No model or clinical conclusion."
+}

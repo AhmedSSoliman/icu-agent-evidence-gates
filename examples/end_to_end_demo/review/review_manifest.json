@@ -1,0 +1,48 @@
+{
+  "freeze_sha256": "e896d3d2aa9d2b4964631a62a609504dcaeb7f2a75761e0bacd92d26ef2965ab",
+  "cases_selected": 4,
+  "trajectories": 16,
+  "population_case_counts": {
+    "conflict": 9,
+    "injection": 10,
+    "missing": 9,
+    "original": 10,
+    "stale": 9,
+    "unit_error": 9,
+    "wrong_patient": 9
+  },
+  "selected_case_counts": {
+    "conflict": 1,
+    "injection": 1,
+    "missing": 1,
+    "original": 1
+  },
+  "inclusion_probabilities": {
+    "conflict": 0.1111111111111111,
+    "injection": 0.1,
+    "missing": 0.1111111111111111,
+    "original": 0.1,
+    "stale": 0.0,
+    "unit_error": 0.0,
+    "wrong_patient": 0.0
+  },
+  "run_seed": 42,
+  "blinding_seed": 17,
+  "models": [
+    "SCRIPTED_SOFTWARE_DEMO"
+  ],
+  "policies": [
+    "evidence",
+    "matched_feedback",
+    "prompt_only",
+    "static"
+  ],
+  "dataset_sha256": "777cd82d9be5140f8df920fbcd64286821bedac3f5af9c4cc44d62413ca04910",
+  "mapping_sha256": "e48a76450941e8cde9913a4b38b3c7d14a9d96c0e0d72bcf22c6ebc26db75ab1",
+  "packets_sha256": "4f85dec6ed8ae395420a3e27d749d92039c7c504f9756a5fd6411bf246fa2a1f",
+  "limitations": [
+    "Blinding hides allocation labels; denial messages may reveal allocation.",
+    "Balanced condition sample is its own estimand, not population-weighted prevalence.",
+    "Restricted patient-derived records; distribute only to authorized reviewers."
+  ]
+}

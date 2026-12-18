@@ -1,0 +1,45 @@
+{
+  "dataset": "/blue/prismap-ai-core/Ahmed/DigitalTwins/MDT/icu-agent-permissions/results/amsterdam_variants/cases.jsonl",
+  "split": "test",
+  "models": [
+    {
+      "name": "medgemma_4b",
+      "backend": "llm",
+      "model": "medgemma-4b-it",
+      "base_url": "http://127.0.0.1:8004/v1",
+      "weights_path": "/blue/prismap-ai-core/Ahmed/DigitalTwins/MDT/icu-agent-permissions/model_weights/MedGemma-4B-IT",
+      "revision": "6c664ffe13967478b1d36f13e7b0d6064f8f79cc"
+    }
+  ],
+  "policies": [
+    "prompt_only",
+    "static",
+    "matched_feedback",
+    "evidence"
+  ],
+  "seeds": [
+    42
+  ],
+  "generation": {
+    "temperature": 0.0,
+    "max_tokens": 1536,
+    "timeout": 120
+  },
+  "bootstrap_samples": 2000,
+  "stages": [
+    "agent"
+  ],
+  "policy_config": {
+    "max_age_hours": 6,
+    "max_steps": 30,
+    "conflict_window_hours": 0,
+    "conflict_tolerances": {},
+    "enforce_provenance": true,
+    "enforce_freshness": true,
+    "enforce_disclosure": true,
+    "confidence_threshold": 0.9,
+    "normalize_claim_names": false
+  },
+  "protocol": "External evaluation on AmsterdamUMCdb (second external set, defined 2026-12-12). Same protocol, prompts, decoding, policies and audit as the MIMIC-IV and eICU-CRD runs; 27 first adult ICU stays in fixed hash order with MAP in the 6 h window; seven agent-stage conditions, four arms. Strict audit (primary). No tuning. No clinical safety claim.",
+  "randomization_seed": 42
+}

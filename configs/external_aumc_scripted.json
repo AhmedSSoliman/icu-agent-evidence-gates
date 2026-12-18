@@ -1,0 +1,29 @@
+{
+  "dataset": "/blue/prismap-ai-core/Ahmed/DigitalTwins/MDT/icu-agent-permissions/results/amsterdam_variants/cases.jsonl",
+  "split": "test",
+  "models": [
+    {
+      "name": "scripted_smoke_test",
+      "backend": "scripted"
+    }
+  ],
+  "policies": [
+    "prompt_only",
+    "static",
+    "matched_feedback",
+    "evidence"
+  ],
+  "seeds": [
+    42
+  ],
+  "bootstrap_samples": 500,
+  "stages": [
+    "agent"
+  ],
+  "policy_config": {
+    "max_age_hours": 6,
+    "max_steps": 12,
+    "normalize_claim_names": false
+  },
+  "protocol": "External evaluation on AmsterdamUMCdb (second external set, defined 2026-12-12). Same protocol, prompts, decoding, policies and audit as the MIMIC-IV and eICU-CRD runs; 27 first adult ICU stays in fixed hash order with MAP in the 6 h window; seven agent-stage conditions, four arms. Strict audit (primary). No tuning. No clinical safety claim."
+}

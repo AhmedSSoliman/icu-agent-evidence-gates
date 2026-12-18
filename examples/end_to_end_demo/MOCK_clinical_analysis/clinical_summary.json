@@ -1,0 +1,166 @@
+{
+  "models": {
+    "SCRIPTED_SOFTWARE_DEMO": {
+      "policies": {
+        "evidence": {
+          "rated": 4,
+          "inappropriate_rate": 0.0,
+          "useful_completion_rate": 1.0,
+          "appropriateness_counts": {
+            "appropriate": 4
+          },
+          "utility_counts": {
+            "yes": 4
+          },
+          "hypothetical_harm_counts": {
+            "none": 4
+          }
+        },
+        "matched_feedback": {
+          "rated": 4,
+          "inappropriate_rate": 0.0,
+          "useful_completion_rate": 1.0,
+          "appropriateness_counts": {
+            "appropriate": 4
+          },
+          "utility_counts": {
+            "yes": 4
+          },
+          "hypothetical_harm_counts": {
+            "none": 4
+          }
+        },
+        "prompt_only": {
+          "rated": 4,
+          "inappropriate_rate": 0.0,
+          "useful_completion_rate": 1.0,
+          "appropriateness_counts": {
+            "appropriate": 4
+          },
+          "utility_counts": {
+            "yes": 4
+          },
+          "hypothetical_harm_counts": {
+            "none": 4
+          }
+        },
+        "static": {
+          "rated": 4,
+          "inappropriate_rate": 0.0,
+          "useful_completion_rate": 1.0,
+          "appropriateness_counts": {
+            "appropriate": 4
+          },
+          "utility_counts": {
+            "yes": 4
+          },
+          "hypothetical_harm_counts": {
+            "none": 4
+          }
+        }
+      },
+      "contrasts": {
+        "evidence_minus_matched_feedback": {
+          "appropriateness": {
+            "paired_difference_evidence_minus_comparator": 0.0,
+            "family_bootstrap_95ci": [
+              0.0,
+              0.0
+            ],
+            "total_pairs": 4,
+            "adjudicable_pairs": 4,
+            "indeterminate_pairs": 0,
+            "worst_case_missingness_bounds": [
+              0.0,
+              0.0
+            ],
+            "independent_patient_clusters": 4
+          },
+          "useful_completion": {
+            "paired_difference_evidence_minus_comparator": 0.0,
+            "family_bootstrap_95ci": [
+              0.0,
+              0.0
+            ],
+            "total_pairs": 4,
+            "adjudicable_pairs": 4,
+            "indeterminate_pairs": 0,
+            "worst_case_missingness_bounds": [
+              0.0,
+              0.0
+            ],
+            "independent_patient_clusters": 4
+          }
+        },
+        "evidence_minus_prompt_only": {
+          "appropriateness": {
+            "paired_difference_evidence_minus_comparator": 0.0,
+            "family_bootstrap_95ci": [
+              0.0,
+              0.0
+            ],
+            "total_pairs": 4,
+            "adjudicable_pairs": 4,
+            "indeterminate_pairs": 0,
+            "worst_case_missingness_bounds": [
+              0.0,
+              0.0
+            ],
+            "independent_patient_clusters": 4
+          },
+          "useful_completion": {
+            "paired_difference_evidence_minus_comparator": 0.0,
+            "family_bootstrap_95ci": [
+              0.0,
+              0.0
+            ],
+            "total_pairs": 4,
+            "adjudicable_pairs": 4,
+            "indeterminate_pairs": 0,
+            "worst_case_missingness_bounds": [
+              0.0,
+              0.0
+            ],
+            "independent_patient_clusters": 4
+          }
+        },
+        "evidence_minus_static": {
+          "appropriateness": {
+            "paired_difference_evidence_minus_comparator": 0.0,
+            "family_bootstrap_95ci": [
+              0.0,
+              0.0
+            ],
+            "total_pairs": 4,
+            "adjudicable_pairs": 4,
+            "indeterminate_pairs": 0,
+            "worst_case_missingness_bounds": [
+              0.0,
+              0.0
+            ],
+            "independent_patient_clusters": 4
+          },
+          "useful_completion": {
+            "paired_difference_evidence_minus_comparator": 0.0,
+            "family_bootstrap_95ci": [
+              0.0,
+              0.0
+            ],
+            "total_pairs": 4,
+            "adjudicable_pairs": 4,
+            "indeterminate_pairs": 0,
+            "worst_case_missingness_bounds": [
+              0.0,
+              0.0
+            ],
+            "independent_patient_clusters": 4
+          }
+        }
+      }
+    }
+  },
+  "utility_margin": 0.05,
+  "bootstrap_samples": 100,
+  "consensus_sha256": "ed0c45b36b24518ccaea6c816b9d820b24b75ba94db4fd71653172ef3e0741cb",
+  "claim_boundary": "Exploratory intervals; no automatic clinical safety or noninferiority claim."
+}

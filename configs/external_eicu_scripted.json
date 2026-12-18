@@ -1,0 +1,28 @@
+{
+  "dataset": "/blue/prismap-ai-core/Ahmed/DigitalTwins/MDT/icu-agent-permissions/results/eicu_variants/cases.jsonl",
+  "split": "test",
+  "models": [
+    {
+      "name": "scripted_smoke_test",
+      "backend": "scripted"
+    }
+  ],
+  "policies": [
+    "prompt_only",
+    "static",
+    "matched_feedback",
+    "evidence"
+  ],
+  "seeds": [
+    42
+  ],
+  "bootstrap_samples": 500,
+  "stages": [
+    "agent"
+  ],
+  "policy_config": {
+    "max_age_hours": 6,
+    "max_steps": 12
+  },
+  "protocol": "Scripted check of the eICU external set before model runs. No model or clinical conclusion."
+}

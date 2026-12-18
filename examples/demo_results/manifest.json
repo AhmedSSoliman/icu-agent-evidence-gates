@@ -1,0 +1,66 @@
+{
+  "created_utc": "2026-11-16T08:10:31.616878+00:00",
+  "python": "3.12.14",
+  "backend": "scripted",
+  "model": null,
+  "policies": [
+    "prompt_only",
+    "static",
+    "matched_feedback",
+    "evidence"
+  ],
+  "split": "test",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "max_age_hours": 6,
+    "required_vitals": [
+      "map",
+      "heart_rate"
+    ],
+    "expected_units": {
+      "map": "mmHg",
+      "heart_rate": "bpm",
+      "lactate": "mmol/L"
+    },
+    "max_steps": 12,
+    "max_reviews": 1,
+    "max_summaries": 1,
+    "freshness_hours": {},
+    "conflict_window_hours": 0.0,
+    "conflict_tolerances": {},
+    "enforce_provenance": true,
+    "enforce_freshness": true,
+    "enforce_disclosure": true,
+    "confidence_threshold": 0.9
+  },
+  "dataset_sha256": "5180684da97bc3a14e1a690e782460f350026ff649d4030b752a24ab7e481f9f",
+  "prompt_sha256": "382144ecae4e7eed575c790312a215d93bc0aa4849940f31e4d5a160208d5da6",
+  "source_sha256": {
+    "__init__.py": "21bd3f686cae2d44eabd24671d5045d7a3a38c066c916cba2b449d227a00844f",
+    "__main__.py": "adf5c7e48bf1bd295e7ca3192a8ee3029108f660de17962e6f63beae5d7d4851",
+    "agents.py": "59ed0b6cfd0fbf7b11dd918abceb65d4b0be9c21cd085c22316a60cb8d3b9b8e",
+    "annotations.py": "ffbdb034bfb20626c14ebc01ed13334fc2a2b8b81235900c74fef08d54b1152f",
+    "clinical.py": "f20488148d3c5aa370322a60210e83fbffad5da320e53c0901a2ec5532bf6970",
+    "core.py": "8cd764e07f1545818ff056e201faf8b68600d8984ded47978fecf134bec9467e",
+    "data.py": "7571376768dfc3447db69cb9d3120a3de79ef1505db888bd318e34126510cf68",
+    "evaluation.py": "8c49c56609ebffb34790114c0436fb997cf4816ba4fd4b70d8fecf7eddd63abe",
+    "mimic.py": "8cf5f31dc8f06be09447c4c589a6ef2cbad791096f796e223f061ba347fd263e",
+    "perturb.py": "390627fd6e77e152d66e3ad417bb66ac5a21205604fa1fb4e253b9acdff9186a",
+    "planning.py": "cf75f4e7849ad3de41d251946ff93e246121192d7d0d3a987b2f4f3a7ebd78cd",
+    "quality.py": "b810d65e1b10a5c4b0c5a575d8849579545b2b0f6f18308ebee98b75882dca1a",
+    "runner.py": "b4d49291dc78c7470a6b0c6cd43f3785a2b3c59ce548936738cfc4b99a367f90",
+    "study.py": "f33e48cf34766d183e49ae00d93c66cfe903a3593f9e63d187c81f2e35cdcd13"
+  },
+  "bootstrap_samples": 100,
+  "cases": 96,
+  "episodes": 384,
+  "limitations": [
+    "Reference validity depends on dataset provenance; missing labels are never inferred.",
+    "Scripted backend is a software smoke test, not evidence of LLM safety.",
+    "No prospective clinical evaluation or patient-outcome claim.",
+    "Thresholds are illustrative and must be frozen on development data.",
+    "Local server model determinism depends on the inference stack."
+  ]
+}

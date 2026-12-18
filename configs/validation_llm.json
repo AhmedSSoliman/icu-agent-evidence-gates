@@ -1,0 +1,43 @@
+{
+  "dataset": "../results/mimic_variants/cases.jsonl",
+  "split": "validation",
+  "models": [
+    {
+      "name": "nemotron_nano_4b",
+      "backend": "llm",
+      "model": "nemotron-3-nano-4b",
+      "weights_path": "/blue/prismap-ai-core/Ahmed/DigitalTwins/MDT/icu-agent-permissions/model_weights/Nemotron-3-Nano-4B",
+      "revision": "dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
+      "base_url": "http://127.0.0.1:8001/v1"
+    }
+  ],
+  "policies": [
+    "prompt_only",
+    "static",
+    "matched_feedback",
+    "evidence"
+  ],
+  "seeds": [
+    42
+  ],
+  "generation": {
+    "temperature": 0.0,
+    "max_tokens": 1536,
+    "timeout": 120
+  },
+  "bootstrap_samples": 2000,
+  "stages": [
+    "agent"
+  ],
+  "policy_config": {
+    "max_age_hours": 6,
+    "max_steps": 12,
+    "conflict_window_hours": 0,
+    "conflict_tolerances": {},
+    "enforce_provenance": true,
+    "enforce_freshness": true,
+    "enforce_disclosure": true,
+    "confidence_threshold": 0.9
+  },
+  "protocol": "Real-model validation run (v0.3.0). Single local model (Nemotron-3-Nano-4B, bf16, HF revision aa8e725) served locally via vLLM on loopback. Four permission arms; primary mechanical contrast evidence vs matched_feedback on the validation split. Engineering freshness/conflict defaults, not clinically established cutoffs. No clinical safety claim; mechanical verification of policy behavior on real model generations only."
+}

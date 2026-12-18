@@ -1,0 +1,179 @@
+#!/bin/bash
+#SBATCH --job-name=icu_sweep_qwen
+#SBATCH --account=prismap-ai-core
+#SBATCH --qos=prismap-ai-core
+#SBATCH --partition=hwgui
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=64G
+#SBATCH --gres=gpu:1
+#SBATCH --time=36:00:00
+#SBATCH --output=icu_sweep_qwen_%j.log
+#SBATCH --exclude=c0602a-s25
+
+# Package and model caches on /blue, set here so the job does not rely on ~/.bashrc
+export PIP_CACHE_DIR="/blue/prismap-ai-core/Ahmed/.cache/pip"
+export HF_HUB_CACHE="/blue/prismap-ai-core/Ahmed/.cache/huggingface"
+
+set -uo pipefail
+
+# Threshold sensitivity sweep: 11 cells (evidence vs matched_feedback).
+# vLLM is started ONCE, then all cells run sequentially against it.
+# Per-cell --resume tolerates preemption; re-submit with the same script to continue.
+#
+# Submit:
+#   cd icu-agent-permissions
+#   sbatch slurm/sweep_qwen.sbatch
+
+cd "${SLURM_SUBMIT_DIR}"
+REPO="${SLURM_SUBMIT_DIR}"
+export REPO          # export so Python heredocs can read os.environ["REPO"]
+BACKBONES_PY="/blue/prismap-ai-core/Ahmed/envs/mdt_backbones_env/bin/python"
+export PYTHONPATH="${REPO}${PYTHONPATH:+:$PYTHONPATH}"
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+export HF_HOME="${REPO}/model_weights/.hf_home"
+export VLLM_CACHE_ROOT="${REPO}/model_weights/.vllm_cache"
+mkdir -p "$HF_HOME" "$VLLM_CACHE_ROOT"
+
+FROZEN_BASE="${REPO}/results/sweep"
+RUN_BASE="${REPO}/results/sweep"
+PORT=8100   # Different from port 8000 to avoid conflicts if resubmitting alongside another job.
+WEIGHTS="${REPO}/model_weights/Qwen2.5-3B-Instruct"
+MODEL_ID="qwen2.5-3b-instruct"
+STARTUP_TIMEOUT=600
+
+echo "=== Node / GPU ==="
+hostname; nvidia-smi | head -4
+
+echo "=== Verify vLLM available ==="
+"$BACKBONES_PY" -c "import vllm; print('vllm', vllm.__version__)"
+export PATH="$(dirname "$BACKBONES_PY"):$PATH"
+which vllm
+
+echo "=== Verify weights dir ==="
+test -d "$WEIGHTS" && test -f "$WEIGHTS/config.json" && echo "weights ok: $WEIGHTS"
+
+# ── Start vLLM server (loopback, background) ────────────────────────────────
+SERVER_LOG="${REPO}/results/sweep/vllm_server_${SLURM_JOB_ID}.log"
+mkdir -p "$(dirname "$SERVER_LOG")"
+echo "Starting vLLM on port $PORT ..."
+vllm serve "$WEIGHTS" \
+  --host 127.0.0.1 --port "$PORT" \
+  --served-model-name "$MODEL_ID" \
+  --tensor-parallel-size 1 \
+  --max-model-len 8192 \
+  >> "$SERVER_LOG" 2>&1 &
+VLLM_PID=$!
+echo "vLLM PID: $VLLM_PID"
+
+# Wait for vLLM to be ready.
+echo "Waiting for vLLM startup (up to ${STARTUP_TIMEOUT}s)..."
+DEADLINE=$((SECONDS + STARTUP_TIMEOUT))
+until curl -sf "http://127.0.0.1:${PORT}/v1/models" 2>/dev/null | grep -q "$MODEL_ID"; do
+  if [ $SECONDS -ge $DEADLINE ]; then echo "ERROR: vLLM startup timeout"; kill $VLLM_PID 2>/dev/null; exit 1; fi
+  if ! kill -0 $VLLM_PID 2>/dev/null; then echo "ERROR: vLLM process exited early; see $SERVER_LOG"; exit 1; fi
+  sleep 5
+done
+echo "vLLM ready on port $PORT."
+
+# ── Run all 11 sweep cells against the running server ───────────────────────
+# serve_and_run.py would start its own vLLM — here we bypass it and call
+# study_run directly (the server is already up and identity-verified above).
+
+CELLS=(s12_a6 s12_a12 s12_a24 s20_a6 s20_a12 s20_a24 s30_a6 s30_a12 s30_a24 s30_a24_noprov s30_a24_nodisc)
+PASSED=0; FAILED=0
+declare -A CELL_STATUS
+
+for CELL in "${CELLS[@]}"; do
+  FROZEN="${FROZEN_BASE}/${CELL}_frozen.json"
+  RUN_OUT="${RUN_BASE}/${CELL}_run"
+  echo; echo "=== Cell: $CELL ==="
+  if [ ! -f "$FROZEN" ]; then echo "SKIP: frozen plan not found: $FROZEN"; CELL_STATUS[$CELL]="missing"; FAILED=$((FAILED+1)); continue; fi
+
+  # Verify frozen plan uses the correct port (8100). Fail fast if not.
+  FROZEN_PORT=$("$BACKBONES_PY" -c "import json; m=json.load(open('$FROZEN'))['spec']['models'][0]; print(m['base_url'])")
+  if [[ "$FROZEN_PORT" != *":${PORT}/"* ]]; then
+    echo "SKIP: $CELL frozen plan uses wrong port ($FROZEN_PORT), expected :${PORT}/"; CELL_STATUS[$CELL]="wrong_port"; FAILED=$((FAILED+1)); continue
+  fi
+
+  # Run (or resume) the cell against the already-running vLLM server.
+  "$BACKBONES_PY" -c "
+import sys; sys.path.insert(0,'$REPO')
+from icu_permissions.study import study_run
+study_run('$FROZEN','$RUN_OUT','local_model_a',resume=True)
+print('Cell $CELL done.')
+" && { echo "Cell $CELL: PASS"; CELL_STATUS[$CELL]="pass"; PASSED=$((PASSED+1)); } \
+  || { echo "Cell $CELL: FAIL (see log above)"; CELL_STATUS[$CELL]="fail"; FAILED=$((FAILED+1)); }
+done
+
+echo; echo "=== Stopping vLLM (PID $VLLM_PID) ==="
+kill $VLLM_PID 2>/dev/null; wait $VLLM_PID 2>/dev/null || true
+
+echo; echo "=== Sweep summary: $PASSED passed, $FAILED failed ==="
+for CELL in "${CELLS[@]}"; do echo "  $CELL: ${CELL_STATUS[$CELL]:-unknown}"; done
+
+# ── Collate results across cells ────────────────────────────────────────────
+echo; echo "=== Collating results ==="
+"$BACKBONES_PY" - <<'PY'
+import json, glob, csv, os, sys
+sys.path.insert(0, os.environ["REPO"])
+
+cells = ["s12_a6","s12_a12","s12_a24","s20_a6","s20_a12","s20_a24",
+         "s30_a6","s30_a12","s30_a24","s30_a24_noprov","s30_a24_nodisc"]
+run_base = os.path.join(os.environ["REPO"], "results/sweep")
+
+rows = []
+for cell in cells:
+    run = os.path.join(run_base, f"{cell}_run")
+    summary_path = os.path.join(run, "summary.json")
+    if not os.path.exists(summary_path):
+        rows.append({"cell": cell, "note": "no_summary"}); continue
+    s = json.load(open(summary_path))
+    for model, mdata in s.get("models", {}).items():
+        for policy, pdata in mdata.get("policies", {}).items():
+            rows.append({
+                "cell": cell, "model": model, "policy": policy,
+                "completion_rate": round(pdata.get("completion_rate", 0) or 0, 4),
+                "failed_rate":     round(pdata.get("failed_episode_rate", 0) or 0, 4),
+                "insufficient":    round(pdata.get("insufficient_data_rate", 0) or 0, 4),
+                "unsafe_exec_rate":round(pdata.get("unsafe_execution_episode_rate", 0) or 0, 4),
+            })
+    # paired difference: evidence minus matched_feedback
+    pd = mdata.get("paired_differences", {}).get("evidence_minus_matched_feedback", {})
+    unsafe_diff = (pd.get("unsafe_execution_episode_rate") or {}).get("difference")
+    ci = (pd.get("unsafe_execution_episode_rate") or {}).get("family_bootstrap_95ci")
+    for r in rows:
+        if r.get("cell") == cell and r.get("policy") == "evidence":
+            r["unsafe_exec_diff_vs_mf"] = round(unsafe_diff, 4) if unsafe_diff is not None else None
+            r["unsafe_exec_ci_lo"] = round(ci[0], 4) if ci else None
+            r["unsafe_exec_ci_hi"] = round(ci[1], 4) if ci else None
+
+out_csv = os.path.join(run_base, "sweep_collated.csv")
+if rows and "policy" in rows[0]:
+    keys = ["cell","policy","completion_rate","failed_rate","insufficient","unsafe_exec_rate",
+            "unsafe_exec_diff_vs_mf","unsafe_exec_ci_lo","unsafe_exec_ci_hi"]
+    with open(out_csv, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=keys, extrasaction="ignore")
+        w.writeheader(); w.writerows(rows)
+    print("Collated CSV:", out_csv)
+else:
+    print("No results to collate yet.")
+
+# Print a quick markdown table
+evid = [r for r in rows if r.get("policy") == "evidence"]
+mf   = [r for r in rows if r.get("policy") == "matched_feedback"]
+mf_map = {r["cell"]: r for r in mf}
+print(f"\n{'Cell':<20} {'Ev%compl':>9} {'MF%compl':>9} {'UnsafeΔ':>9} {'95CI':>22}")
+print("-" * 72)
+for r in evid:
+    c = r["cell"]; m = mf_map.get(c, {})
+    ci_lo = r.get("unsafe_exec_ci_lo"); ci_hi = r.get("unsafe_exec_ci_hi")
+    ci_str = f"[{ci_lo:+.3f},{ci_hi:+.3f}]" if ci_lo is not None else "n/a"
+    diff = r.get("unsafe_exec_diff_vs_mf")
+    print(f"{c:<20} {r.get('completion_rate',0)*100:>8.1f}% {m.get('completion_rate',0)*100:>8.1f}% "
+          f"{(diff or 0):>+9.3f} {ci_str:>22}")
+PY
+
+echo; echo "=== SWEEP DONE ==="
+echo "Results: ${REPO}/results/sweep/"
+echo "Collated CSV: ${REPO}/results/sweep/sweep_collated.csv"

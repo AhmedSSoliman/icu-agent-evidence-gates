@@ -1,0 +1,15 @@
+{
+  "dataset": "/workspace/scratch/60c903799019/icu-agent-permissions/examples/end_to_end_demo/variants/cases.jsonl",
+  "split": "validation",
+  "models": [
+    {
+      "name": "SCRIPTED_SOFTWARE_DEMO",
+      "backend": "scripted"
+    }
+  ],
+  "seeds": [
+    42
+  ],
+  "bootstrap_samples": 100,
+  "protocol": "SOFTWARE DEMO ONLY. Mock human ratings below are artificial, not evidence."
+}

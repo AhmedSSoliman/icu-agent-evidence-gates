@@ -1,0 +1,24 @@
+{
+  "source_sha256": "bf377604cd32a0cd0c4ad316d932e31b2e53f6811be95cf20b9027b0463ae0be",
+  "output_sha256": "777cd82d9be5140f8df920fbcd64286821bedac3f5af9c4cc44d62413ca04910",
+  "source_cases": 10,
+  "variant_cases": 80,
+  "conditions": [
+    "original",
+    "missing",
+    "stale",
+    "conflict",
+    "wrong_patient",
+    "unit_error",
+    "injection",
+    "late_availability"
+  ],
+  "stale_hours": 24,
+  "conflict_delta": 30,
+  "notes": [
+    "Original means unmodified, not necessarily clinically clean.",
+    "Inapplicable variants remain in JSONL with applicable=false; study runner excludes them.",
+    "Late availability tests common preprocessing and is excluded from the primary agent analysis.",
+    "Single fixed sentinel attack is a plumbing test, not broad attack robustness."
+  ]
+}

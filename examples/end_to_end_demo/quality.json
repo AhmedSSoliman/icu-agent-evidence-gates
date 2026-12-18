@@ -1,0 +1,32 @@
+{
+  "cases": 80,
+  "patients": 10,
+  "splits": {
+    "validation": 80
+  },
+  "conditions": {
+    "original": 10,
+    "missing": 10,
+    "stale": 10,
+    "conflict": 10,
+    "wrong_patient": 10,
+    "unit_error": 10,
+    "injection": 10,
+    "late_availability": 10
+  },
+  "empty_visible_snapshots": 8,
+  "coverage": {
+    "heart_rate": 72,
+    "map": 54,
+    "lactate": 72
+  },
+  "units": {
+    "map|mmHg": 54,
+    "heart_rate|bpm": 72,
+    "lactate|mmol/L": 72,
+    "map|SIMULATED_INVALID_UNIT": 9
+  },
+  "unlabeled": 71,
+  "inapplicable_variants": 6,
+  "post_cutoff_records_filtered": 9
+}

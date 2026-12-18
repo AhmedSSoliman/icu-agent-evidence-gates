@@ -1,0 +1,88 @@
+#!/bin/bash
+#SBATCH --job-name=icu_agent_qwen_real
+#SBATCH --account=prismap-ai-core
+#SBATCH --qos=prismap-ai-core
+#SBATCH --partition=hwgui
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=64G
+#SBATCH --gres=gpu:1
+#SBATCH --time=06:00:00
+#SBATCH --output=icu_qwen_real_%j.log
+
+# Package and model caches on /blue, set here so the job does not rely on ~/.bashrc
+export PIP_CACHE_DIR="/blue/prismap-ai-core/Ahmed/.cache/pip"
+export HF_HUB_CACHE="/blue/prismap-ai-core/Ahmed/.cache/huggingface"
+
+set -euo pipefail
+
+# Real-model ICU agent permissions validation run.
+# Serves Qwen2.5-3B-Instruct (bf16, staged local weights) via vLLM on loopback
+# and runs the frozen four-arm validation plan with scripts/serve_and_run.py.
+#
+# Submit:
+#   cd icu-agent-permissions
+#   sbatch slurm/model_qwen_real.sbatch
+# Resources are a starting example for a ~3B model on one GPU; adjust as needed.
+
+cd "${SLURM_SUBMIT_DIR}"
+
+REPO="${SLURM_SUBMIT_DIR}"
+BACKBONES_PY="/blue/prismap-ai-core/Ahmed/envs/mdt_backbones_env/bin/python"
+# Run scripts/*.py from the repo root importably: the package is installed in-place,
+# but a bare 'python scripts/x.py' puts scripts/ (not the repo root) on sys.path[0].
+export PYTHONPATH="${REPO}${PYTHONPATH:+:$PYTHONPATH}"
+FROZEN="${REPO}/results/validation_llm_frozen.json"
+MODEL_NAME="local_model_a"
+RUN_OUT="${REPO}/results/model_a_validation_qwen_real"
+
+# Keep HF fully offline during inference: weights are already staged locally.
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+# Isolate vLLM/torch caches on /blue scratch under the repo to avoid home quota.
+export HF_HOME="${REPO}/model_weights/.hf_home"
+export VLLM_CACHE_ROOT="${REPO}/model_weights/.vllm_cache"
+mkdir -p "$HF_HOME" "$VLLM_CACHE_ROOT"
+
+echo "=== Node / GPU ==="
+hostname
+nvidia-smi || { echo "No GPU visible"; exit 1; }
+
+echo "=== Ensure vLLM is installed in mdt_backbones_env ==="
+if ! "$BACKBONES_PY" -c "import vllm" 2>/dev/null; then
+  echo "Installing vLLM into mdt_backbones_env (one-time)..."
+  # Allow network ONLY for this install step, then inference runs offline.
+  HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 "$BACKBONES_PY" -m pip install --no-input "vllm==0.11.2"
+fi
+"$BACKBONES_PY" -c "import vllm; print('vllm', vllm.__version__)"
+
+# Make the vllm CLN entrypoint from the backbones env discoverable to the launcher,
+# which invokes bare 'vllm serve'.
+export PATH="$(dirname "$BACKBONES_PY"):$PATH"
+which vllm
+
+echo "=== Verify staged weights match frozen revision ==="
+"$BACKBONES_PY" - <<'PY'
+import json, pathlib
+fr = json.load(open("results/validation_llm_frozen.json"))
+m = [x for x in fr["spec"]["models"] if x["name"]=="local_model_a"][0]
+wp = pathlib.Path(m["weights_path"])
+assert wp.is_dir(), f"weights dir missing: {wp}"
+assert (wp/"config.json").exists(), "config.json missing in weights dir"
+print("weights ok:", wp, "revision(declared):", m["revision"])
+PY
+
+echo "=== Launch vLLM + run frozen plan (serve_and_run) ==="
+# The launcher must run under the backbones env so it imports the same vllm.
+"$BACKBONES_PY" scripts/serve_and_run.py \
+  --frozen "$FROZEN" \
+  --model-name "$MODEL_NAME" \
+  --out "$RUN_OUT" \
+  --max-model-len 8192 \
+  --tensor-parallel-size 1 \
+  --resume
+
+echo "=== Analyze real-model results ==="
+"$BACKBONES_PY" -m icu_permissions analyze --run-dir "$RUN_OUT" --bootstrap 2000 || \
+  python -m icu_permissions analyze --run-dir "$RUN_OUT" --bootstrap 2000
+
+echo "=== DONE: results in ${RUN_OUT} ==="
