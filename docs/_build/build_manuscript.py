@@ -68,10 +68,10 @@ kw._p.addnext(WORDCOUNT_PARA._p)              # keep it on the title page, befor
 abstract = [
     ("Background. ", "Language model agents that read patient records and write summaries can report values they never "
                      "retrieved or attach data from the wrong patient. We asked whether checking each submitted claim "
-                     "against the records the agent retrieved stops these errors, and at what cost."),
-    ("Methods. ", "In a MIMIC-IV sandbox we compared four permission policies: prompt-only, static tool restrictions, warnings without blocking (matched feedback), and an evidence gate that checks provenance, freshness and disclosure before accepting a summary. Patients were shown in original form and under "
+                     "against the agent's retrieved records stops these errors, and at what cost."),
+    ("Methods. ", "In a MIMIC-IV sandbox we compared four permission policies: prompt-only, static tool restrictions, warnings without blocking (matched feedback), and an evidence gate that checks provenance, freshness and disclosure before accepting a summary. Cases were shown unmodified and under "
                   "six controlled data faults, with MedGemma-4B-IT and Nemotron-3-Nano-4B. Settings were developed on 27 "
-                  "validation patients, frozen, and then tested on 46 held-out patients, 27 eICU-CRD patients from 25 "
+                  "validation patients, frozen, and tested on 46 held-out patients, 27 eICU-CRD patients from 25 "
                   "US hospitals and 27 AmsterdamUMCdb patients. Intervals use a family-cluster bootstrap."),
     ("Results. ", f"On the held-out test split, neither model executed an unsafe action under the evidence gate (0 of "
                   f"46 patients; one-sided 95% upper bound {UBT}). With matched feedback, unsafe execution was "
@@ -83,7 +83,7 @@ abstract = [
                   f"(Nemotron) and from {pct(TM['matched_feedback']['completion_rate'])} to "
                   f"{pct(TM['evidence']['completion_rate'])} (MedGemma). Removing the provenance check in scripted "
                   f"ablations raised unsafe execution to {pct(A['provenance']['evidence']['unsafe_execution_episode_rate'])}. "
-                  f"On eICU-CRD and AmsterdamUMCdb the gate again allowed no unsafe execution."),
+                  f"On eICU-CRD and AmsterdamUMCdb the gate also allowed no unsafe execution."),
     ("Conclusions. ", "Checking claims against retrieved evidence outside the model stopped every unsafe execution our "
                       "audit could detect in three ICU databases, at the cost of lower completion and more review "
                       "requests. These mechanical results from a retrospective simulation do not establish clinical "
