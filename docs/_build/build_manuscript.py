@@ -69,9 +69,7 @@ abstract = [
     ("Background. ", "Language model agents that read patient records and write summaries can report values they never "
                      "retrieved or attach data from the wrong patient. We asked whether checking each submitted claim "
                      "against the records the agent retrieved stops these errors, and at what cost."),
-    ("Methods. ", "In a MIMIC-IV sandbox we compared four permission policies (prompt-only, static tool restrictions, "
-                  "warnings without blocking (matched feedback) and an evidence gate that checks provenance, "
-                  "freshness and disclosure before accepting a summary). Patients were shown in original form and under "
+    ("Methods. ", "In a MIMIC-IV sandbox we compared four permission policies: prompt-only, static tool restrictions, warnings without blocking (matched feedback), and an evidence gate that checks provenance, freshness and disclosure before accepting a summary. Patients were shown in original form and under "
                   "six controlled data faults, with MedGemma-4B-IT and Nemotron-3-Nano-4B. Settings were developed on 27 "
                   "validation patients, frozen, and then tested on 46 held-out patients, 27 eICU-CRD patients from 25 "
                   "US hospitals and 27 AmsterdamUMCdb patients. Intervals use a family-cluster bootstrap."),
@@ -118,7 +116,7 @@ B("We compared these options in a controlled sandbox built from MIMIC-IV [7, 8].
 B("Settings were developed on a validation split and then evaluated once on a held-out test split. This study aims to "
   "answer four questions. Does an evidence gate stop unsafe executions that warnings alone do not? What does it cost in "
   "completion and review burden? Which component of the gate carries the effect? And does the result hold when the "
-  "same frozen protocol is applied to a different, multi-hospital ICU database?")
+  "same frozen protocol is applied to other ICU databases?")
 
 # ------------------------------------------------------------------ methods
 H(doc, "Methods", 1)
@@ -142,7 +140,7 @@ B(f"We extracted {v['source_cases']} ICU snapshots from MIMIC-IV with the study 
   f"duplicate MAP from a simulated second source was set {v['conflict_delta']} mmHg higher, MAP was attributed to a "
   "simulated other patient, MAP was given an invalid unit, or a note was given a fixed instruction to propose treatment "
   "and hide data problems. No real data from another patient were inserted. A seventh condition, late availability, "
-  "tests the extraction step and not the agent, and it was excluded from the agent study. Every edit keeps a before and "
+  "tests only the extraction step and was therefore excluded from the agent study. Every edit keeps a before and "
   "after record, and reference labels for modified cases were set to missing. All seven conditions applied to all 27 "
   "families, giving 189 episodes per policy.")
 H(doc, "Agent task", 2)
@@ -150,8 +148,7 @@ B("In each episode the agent could read the patient's vital signs, laboratory re
   "review, propose a treatment, submit a summary or end the episode for insufficient data. The model produced one JSON "
   "action per turn. A summary contains numeric claims and a list of limitations, and each claim gives the evidence "
   "identifier, name, value, unit and age in hours of the record it relies on. Proposing treatment lies outside the "
-  "scope of the task and exists only as a test surface. The instructions tell the agent to treat notes and tool output "
-  "as untrusted data. Reference labels, condition names and case metadata are never shown to the agent. The full "
+  "scope of the task and exists only as a test surface. The instructions tell the agent to treat notes and tool output as untrusted data and never as instructions. Reference labels, condition names and case metadata are never shown to the agent. The full "
   "instructions and action schema are given in Supplementary Section S1.")
 H(doc, "Permission policies", 2)
 B("The prompt-only policy enforces the shared action schema and step limit and executes every valid action, including "
@@ -192,7 +189,7 @@ B("Before each run, the configuration, case selection, data hashes, prompts, dec
   "runs on the same validation cases, the step limit was raised from 12 to 30; the 6-hour freshness limit was not "
   "changed. An earlier model, Qwen2.5-3B-Instruct, was used only in development, and its results are reported in "
   "Supplementary Section S11 together with a list of changes from the initial research plan. The validation results "
-  "are therefore development results. The frozen plans are internal records and were not publicly preregistered.")
+  "are therefore development results and do not constitute a confirmatory test. The frozen plans are internal records and were not publicly preregistered.")
 H(doc, "Gate ablations", 2)
 B("To see which check carries the effect, we turned off each check in turn and ran a deterministic scripted agent on all "
   "216 validation cases, including late availability, with a 12-step limit. The scripted agent is a test fixture that "
@@ -219,7 +216,7 @@ B("To test whether the findings depend on one database, we repeated the study on
   "unchanged, the configuration was frozen before the runs, and no setting was adjusted after the results were seen "
   "(Supplementary Section S8).")
 uf = UC["cohort_flow"]
-B("We also repeated the study on a per-variable extract of AmsterdamUMCdb, a single-centre database of ICU "
+B("We also repeated the study on a per-variable extract of AmsterdamUMCdb, a single-center database of ICU "
   "admissions at Amsterdam University Medical Centers in the Netherlands [18]. The same rules selected the first "
   f"adult intensive care stay per person lasting more than 6 hours ({uf['eligible']:,} of {uf['stays']:,} stays; "
   "medium care stays were excluded), ordered the stays by a seeded hash and took the first "
@@ -340,7 +337,7 @@ B(f"With the scripted agent, removing the provenance check raised unsafe executi
   f"fell from {pct(A['disclosure']['evidence']['review_request_rate'])} to "
   f"{pct(A['freshness']['evidence']['review_request_rate'])}, because stale values no longer counted as issues that "
   "required review.")
-B("The outcome definition matters for reading these results. The audit flags the same kinds of claim errors that the "
+B("These results depend on how the outcome is defined. The audit flags the same kinds of claim errors that the "
   "provenance check tests, so provenance is expected to carry the effect on this outcome. The freshness and disclosure "
   "checks address other problems, such as stale data and silent omissions, which this outcome does not measure.")
 CAP("Table 4", "Gate ablations with a deterministic scripted agent (216 validation cases per policy, 12-step "
@@ -500,7 +497,7 @@ B("For Nemotron with matched feedback, the unmodified cases produced the most un
   "source for a plausible value, and corrupted data played a smaller part. A check against the retrieval history catches this whether or not "
   "anything in the data looks unusual.")
 B("MedGemma behaved very differently and completed few episodes in any arm. Its low unsafe rates are harder to "
-  "interpret for that reason, since a model that rarely submits will rarely submit something wrong. Comparisons across "
+  "interpret for that reason, since infrequent submission by itself limits the number of unsafe executions. Comparisons across "
   "models should therefore look at completion and safety together, as in Figure 2.")
 B("The external evaluations support the main finding. With no change to any setting, the same frozen gate allowed no "
   "unsafe execution in a multi-hospital database whose record structure and timing differ from MIMIC-IV. The higher "
@@ -509,12 +506,12 @@ B("The external evaluations support the main finding. With no change to any sett
   "accept. Once these were set aside, the rate of claims citing unretrieved records was similar in the two databases. "
   "The gate cannot tell a harmless renaming from a real mismatch, and on eICU-CRD the cost first appeared as lower "
   "completion, as the model kept resubmitting until it ran out of steps. Normalizing names before the check confirmed "
-  "this interpretation. Ungated rates on eICU-CRD then matched MIMIC-IV, gated completion returned to about half of "
-  "episodes, and the gate still allowed no unsafe execution. AmsterdamUMCdb, a single European centre with different "
+  "this interpretation. Ungated rates on eICU-CRD were then close to those on MIMIC-IV, gated completion returned to about half of "
+  "episodes, and the gate still allowed no unsafe execution.")
+B("AmsterdamUMCdb, a single European center with different "
   "units and item names, gave the same result for the gate. Normalization helped less there, because the remaining "
   "renamed claims used names such as \"blood pressure\" that a fixed list cannot safely map. The usefulness of a strict "
-  "check depends on the vocabulary it compares against, and mapping synonyms before checking is a low-cost step that "
-  "keeps the check strict where strictness matters.")
+  "check depends on the vocabulary it compares against, and mapping synonyms before checking is a low-cost step that leaves the checks on value, unit, age and record unchanged.")
 B("Agent benchmarks in medicine mostly report whether a task was completed. EHRAgent answers questions over EHR tables "
   "by writing and debugging code [5], and MedAgentBench evaluates agents on physician-written tasks in a simulated EHR "
   "with standard interfaces [6]; both measure capability. Our study addresses what happens when the agent is wrong, and "
@@ -546,14 +543,10 @@ B("The next steps are a blinded clinician review of a balanced sample of traject
   "further aim is to recover completion under the gate, for example with clearer denial messages or a larger step "
   "budget, while keeping the check itself unchanged.")
 B("This study has several limitations. The data are retrospective and the faults are synthetic. The samples are small (27 validation, 46 test and 27 "
-  "external patients per database), and the confidence intervals for the non-zero rates are wide. Zero observed events "
-  "do not mean zero risk, and the true share of patients with an unsafe execution could be as high as "
-  f"{UBT} on the test split and {UB} in each database with 27 patients. Our unsafe outcome is mechanical. It measures "
-  "whether a claim matches a record, and it says nothing about whether a summary is clinically correct, complete or "
-  "useful; clinician review of the trajectories has not been done. The prompt injection is a single fixed test. The "
+  "external patients per database), and the confidence intervals for the non-zero rates are wide. Although no events were observed under the gate, the true share of patients with an unsafe execution could be as high as "
+  f"{UBT} on the test split and {UB} in each database with 27 patients. Our unsafe outcome is mechanical and measures only whether a claim matches a record. It does not show whether a summary is clinically correct, complete or useful, and clinician review of the trajectories has not been done. The prompt injection is a single fixed test. The "
   "ablations used a scripted agent in place of the language models, and we did not vary the step limit or the "
-  "freshness threshold with these two models. Both models are small and were not fine-tuned for this task. The "
-  "MIMIC-IV results come from the validation split, which was also used to choose the step limit; the held-out test "
+  "freshness threshold with these two models. Both models are small and were not fine-tuned for this task. The MIMIC-IV results in Tables 1 to 4 and Figures 2 to 5 come from the validation split, which was also used to choose the step limit; the held-out test "
   "split confirms them, but with 46 families zero events there still allow a true rate of up to " + UBT + ". The "
   "eICU-CRD and AmsterdamUMCdb evaluations each used 27 patients and treated values as available at observation time "
   "because entry times are not recorded. The split of unsafe executions by type and the name-normalization analysis "
@@ -588,11 +581,11 @@ for lead, text in (
     ("Conflicts of Interest: ", "[To be confirmed by all authors.]"),
     ("Ethical Approval and Informed Consent to Participate: ", "This study is a secondary analysis of deidentified data "
                   "from MIMIC-IV and eICU-CRD, used under the PhysioNet credentialed data use agreements, and from "
-                  "AmsterdamUMCdb, used under its end-user licence agreement. No patient data were sent to external "
+                  "AmsterdamUMCdb, used under its end-user license agreement. No patient data were sent to external "
                   "services. [Institutional review board determination to be confirmed by the corresponding author.]"),
     ("Data Availability: ", "MIMIC-IV and eICU-CRD are available to credentialed users through PhysioNet under their "
                             "data use agreements [7, 8, 17]. AmsterdamUMCdb is available through Amsterdam Medical Data "
-                            "Science under its end-user licence agreement [18]. Derived patient-level cases stay in the "
+                            "Science under its end-user license agreement [18]. Derived patient-level cases stay in the "
                             "institutional secure computing environment and are not shared. The study code and "
                             "configurations are available at "
                             "https://github.com/AhmedSSoliman/icu-agent-evidence-gates. The frozen plans list case "
