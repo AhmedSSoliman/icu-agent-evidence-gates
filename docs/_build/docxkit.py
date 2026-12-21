@@ -1,6 +1,7 @@
 """python-docx helpers plus injection of native figures (charts with embedded workbooks, shape groups)."""
 import re
 import zipfile
+from datetime import datetime, timezone
 
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
@@ -78,6 +79,8 @@ def page_break(doc):
 def caption(doc, label, text, keep_next=False):
     p = para(doc, [(label + ". ", {"b"}), (text, set())], size=10, after=10, keep_next=keep_next)
     p.paragraph_format.line_spacing = 1.15
+    if label.startswith("Table"):
+        p.paragraph_format.space_before = Pt(10)
     return p
 
 
@@ -118,9 +121,19 @@ def table(doc, headers, rows, widths_in, bold_first_col=False, size=9):
                 cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
             if k % 2:
                 _shade(cells[i], "F5F7FA")
-    for row in t.rows:
+    for col, w in zip(t.columns, widths_in):    # grid widths too: fixed layout follows the grid, not the cells
+        col.width = Inches(w)
+    together = len(rows) <= 18                  # short tables stay on one page with their caption and note
+    for n, row in enumerate(t.rows):
+        cs = OxmlElement("w:cantSplit")
+        cs.set(qn("w:val"), "true")
+        row._tr.get_or_add_trPr().append(cs)
         for i, w in enumerate(widths_in):
             row.cells[i].width = Inches(w)
+            p0 = row.cells[i].paragraphs[0]
+            if p0.alignment is None:            # do not inherit justified text from the template
+                p0.alignment = WD_ALIGN_PARAGRAPH.CENTER if (n == 0 and i > 0) else WD_ALIGN_PARAGRAPH.LEFT
+            p0.paragraph_format.keep_with_next = together
         for c in row.cells:
             for p in c.paragraphs:
                 p.paragraph_format.space_after = Pt(1)
@@ -218,3 +231,40 @@ def inject(path, figures):
         for k, v in files.items():
             if k != "[Content_Types].xml":
                 z.writestr(k, v)
+
+
+def template_document(path, stop_at="ABSTRACT"):
+    """Open a journal template and keep only its front matter (everything before the `stop_at` heading)."""
+    doc = Document(path)
+    body = doc.element.body
+    drop = False
+    for el in list(body):
+        if el.tag == qn("w:sectPr"):
+            continue
+        if stop_at is None:
+            drop = True
+        if el.tag == qn("w:p") and "".join(t.text or "" for t in el.iter(qn("w:t"))).strip() == stop_at:
+            drop = True
+        if drop:
+            body.remove(el)
+    for lvl in (1, 2):
+        pf = doc.styles[f"Heading {lvl}"].paragraph_format
+        pf.keep_with_next, pf.space_before = True, Pt(8)
+    cp = doc.core_properties                    # do not carry over the template's author and dates
+    cp.author = cp.last_modified_by = "Ahmed Soliman"
+    cp.title = cp.comments = cp.keywords = ""
+    cp.created = cp.modified = datetime.now(timezone.utc).replace(tzinfo=None)
+    return doc
+
+
+def set_runs(p, parts):
+    """Replace a paragraph's runs with (text, style) parts, keeping its paragraph properties."""
+    for r in list(p.runs):
+        r._r.getparent().remove(r._r)
+    for text, style in parts:
+        r = p.add_run(text)
+        r.bold = True if "b" in style else None
+        r.italic = True if "i" in style else None
+        if "sup" in style:
+            r.font.superscript = True
+    return p

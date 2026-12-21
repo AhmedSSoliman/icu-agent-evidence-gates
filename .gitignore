@@ -22,3 +22,6 @@ docs/*.docx
 docs/figures/
 # patient-derived outputs anywhere
 *.server.log
+
+# Group Word template: contains contact details, kept local
+docs/_build/templates/

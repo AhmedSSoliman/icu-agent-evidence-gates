@@ -2,6 +2,7 @@
 
 Usage: python build_supplement.py OUT.docx
 """
+from pathlib import Path
 import sys
 
 import docxkit as K
@@ -16,7 +17,8 @@ from icu_permissions.agents import SYSTEM  # noqa: E402
 
 OUT = sys.argv[1]
 D = load()
-doc = K.new_document()
+K.HEAD_FONT = "Times New Roman"   # match templates/Manuscript_Template_v2.docx
+doc = K.template_document(Path(__file__).resolve().parent / "templates" / "Manuscript_Template_v2.docx", stop_at=None)
 P, H = K.para, K.heading
 MODELS = ("nemotron", "medgemma")
 
