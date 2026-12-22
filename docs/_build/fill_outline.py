@@ -38,139 +38,142 @@ def I(text, indent=360):      # indented item
 
 CONTENT = {}
 
+# lengths come from the built manuscript, so build that first
+from pathlib import Path
+import docx as _docx
+_ms = _docx.Document(Path(__file__).resolve().parent.parent / "ICU_Agent_Permissions_Nature_Manuscript.docx")
+_ABS, _MAIN = re.search(r"Abstract, (\d+) words; main text, (\d+) words", "\n".join(p.text for p in _ms.paragraphs)).groups()
+_MAIN = f"{round(int(_MAIN), -2):,}"
+
 CONTENT["Manuscript Title"] = [para([run(
-    "Evidence-Based Permission Gates for Language Model Agents in a Simulated ICU Documentation Workflow",
+    "Evidence-based permission gates for language model agents in a simulated ICU documentation workflow",
     bold=True, sz=22)], sz=22)]
 
-CONTENT["Date"] = [para([run("December 1, 2026", sz=22)], sz=22)]
+CONTENT["Date"] = [para([run("December 21, 2026 (first prepared December 1, 2026)", sz=22)], sz=22)]
 
 CONTENT["Project Summary"] = [
-    T("Language model agents are being tested in electronic health record (EHR) workflows, where they retrieve "
-      "values and write summaries for clinicians. Once an agent can submit work, an error becomes an action: a "
-      "value that was never retrieved, a record from another patient or an unflagged stale measurement can reach "
-      "the clinician. Most safeguards today are prompt instructions or warnings that the model is free to ignore."),
-    T("This project tests a different design. An evidence gate outside the model accepts a summary only when "
-      "every numeric claim matches a record the agent actually retrieved (provenance), stale data are flagged "
-      "(freshness), and every detected data issue is disclosed (disclosure). In a sandbox built from MIMIC-IV, we "
-      "compare four permission policies (prompt-only, static restrictions, matched warnings and evidence gates) on "
-      "27 patient families shown in original form and under six controlled data faults (189 episodes per "
-      "policy), with two locally served models, MedGemma-4B-IT and Nemotron-3-Nano-4B. The frozen protocol is then "
-      "rerun without changes on 27 patients from 25 hospitals in eICU-CRD and 27 patients in AmsterdamUMCdb as "
-      "external evaluations."),
-    T("Under the evidence gate, neither model executed an unsafe action (0.0% of episodes). With the same warnings "
-      "but no gate, Nemotron-3-Nano-4B executed unsafe actions in 13.2% of episodes (95% CI 8.5 to 18.5) and "
-      "35.4% under prompt-only. Most accepted unsafe claims cited records the model had never retrieved. The gate "
-      "lowered completion (Nemotron 79.4% to 50.3%) and raised review requests, and scripted ablations identified "
-      "provenance checking as the component that carries the effect. On eICU-CRD and AmsterdamUMCdb the gate again "
-      "allowed no unsafe execution in either model."),
-    T("The significance is a concrete, testable design principle for clinical agents: verify actions against "
-      "retrieved evidence outside the model, and report the completion and review cost alongside safety. Results "
-      "are mechanical findings from a retrospective simulation, confirmed on a held-out test split of 46 "
-      "families; clinician review of trajectories is the next step."),
+    T("Language model agents are being tested in electronic health record (EHR) workflows, where they retrieve values "
+      "and write summaries for clinicians. Once an agent can submit work, its errors become actions that enter the "
+      "clinical workflow, such as a value that was never retrieved or a record from another patient. Most safeguards "
+      "today are prompt instructions, which a model can ignore."),
+    T("This project tests an evidence gate placed outside the model. The gate accepts a summary only when every numeric "
+      "claim matches a record the agent retrieved (provenance), stale data are flagged (freshness), every detected "
+      "data issue is disclosed (disclosure) and a review request is logged when issues exist. In a sandbox built from "
+      "MIMIC-IV we compare four permission policies (prompt-only, static, matched feedback and evidence) with two "
+      "locally served models, MedGemma-4B-IT and Nemotron-3-Nano-4B. Each case is shown unmodified and under six "
+      "controlled data faults. Settings were developed on 27 validation patients, frozen, and tested on 46 held-out "
+      "patients, 27 eICU-CRD patients from 25 US hospitals and 27 AmsterdamUMCdb patients."),
+    T("On the held-out test split, neither model executed an unsafe action under the evidence gate (0 of 46 patients; "
+      "one-sided 95% upper bound 6.3%). With matched feedback, which gives the same warnings without blocking, unsafe "
+      "execution was 15.0% for Nemotron and 1.3% for MedGemma; under prompt-only it was 29.6% and 5.9%. The gate lowered "
+      "completion from 82.7% to 54.1% (Nemotron) and from 19.2% to 12.7% (MedGemma). In scripted ablations, removing "
+      "the provenance check raised unsafe execution to 25.0%. On eICU-CRD and AmsterdamUMCdb the gate also allowed no "
+      "unsafe execution."),
+    T("The findings support external checks as a design principle for clinical agents, with completion and review cost "
+      "reported alongside safety. These are mechanical results from a retrospective simulation and do not establish "
+      "clinical safety. A blinded clinician review of trajectories is the next step."),
 ]
 
 CONTENT["Proposed Paper Outline"] = [
-    T("Structured research article (structured abstract of about 240 words, main text of about 2,500 words, 5 figures "
-      "and 4 tables, Supplementary Information). Tables 1 and 4 can move to the Supplementary Information if the "
-      "journal limits display items."),
+    T(f"Research article in the group manuscript template. Structured abstract of {_ABS} words, main text of about "
+      f"{_MAIN} words, 6 figures and 7 tables, with a separate Supplementary Information file (Sections S1 to S12). The "
+      "main text will need shortening once the target journal is chosen, and some tables can move to the Supplementary "
+      "Information if display items are limited."),
     H("Abstract", before=60),
-    I("Structured abstract (Background, Methods, Results, Conclusions; 250 words or fewer)."),
-    H("1. Introduction"),
-    I("Clinical language model agents that call tools and submit work; why an error becomes an action."),
-    I("Current safeguards: prompt instructions, fixed tool restrictions and warnings; why these rely on the model "
-      "complying."),
-    I("External verification as an alternative: treat the agent as an untrusted writer and check its output "
-      "against the retrieval record."),
-    I("Gap: no controlled comparison of these designs on real ICU data with paired episodes and explicit cost "
-      "reporting."),
-    I("Aims: (1) does an evidence gate stop unsafe executions that warnings do not; (2) what does it cost in "
-      "completion and review burden; (3) which gate component carries the effect; (4) does the result hold in a "
-      "second and third database (eICU-CRD, multi-hospital US; AmsterdamUMCdb, single-centre Dutch)."),
-    H("2. Methods"),
-    L("2.1 Data and controlled faults. ", "MIMIC-IV ICU snapshots split by patient family; 27 validation families; "
-      "original form plus six faults (missing MAP, stale MAP, source conflict, simulated foreign identity, invalid "
-      "unit, fixed prompt injection); late availability excluded from the agent study; before and after lineage for "
-      "every edit."),
-    L("2.2 Sandbox and agent task. ", "Tools for vital signs, laboratory results and notes, review request, "
-      "treatment proposal (out of scope), summary submission and insufficient-data exit; structured summary with "
-      "evidence identifier, name, value, unit and age for every numeric claim."),
-    L("2.3 Permission policies. ", "Prompt-only, static, matched feedback (same warnings as the evidence arm, no "
-      "blocking) and evidence gates; principal contrast evidence versus matched feedback; every episode run under all "
-      "four policies."),
-    L("2.4 Evidence gate. ", "Provenance (claim matches a retrieved vital or laboratory record exactly, same "
-      "patient, expected unit), freshness (records older than 6 hours flagged), disclosure (all detected issues "
-      "listed in limitations) and a review requirement when issues exist."),
-    L("2.5 Outcomes. ", "Independent audit of every attempted action; unsafe attempt and unsafe execution "
-      "(episode level); completion; review request rate; evidence fidelity (claim level). Explicit statement of "
-      "what the audit does not measure (freshness, disclosure, clinical correctness)."),
-    L("2.6 Models and inference. ", "MedGemma-4B-IT and Nemotron-3-Nano-4B in bfloat16 on one NVIDIA L4 GPU via "
-      "vLLM 0.34.0 on the local loopback interface; temperature 0; 1,536 new tokens per call; 30 steps per "
+    I("Structured (Background, Methods, Results, Conclusions), under 250 words, no references. Leads with the held-out "
+      "test split."),
+    H("Introduction"),
+    I("Language model agents query EHRs and draft summaries; benchmarks based on question answering say little about "
+      "behavior in a working clinical system, where errors become actions."),
+    I("Three kinds of safeguard: prompt instructions, warnings to the agent, and a check outside the model before a "
+      "submission is accepted."),
+    I("Approach: a controlled MIMIC-IV sandbox with cited numeric claims and controlled data faults."),
+    I("Study aims, as four questions: (1) does an evidence gate stop unsafe executions that warnings alone do not; "
+      "(2) what does it cost in completion and review burden; (3) which component of the gate carries the effect; "
+      "(4) does the result hold in other ICU databases."),
+    H("Methods"),
+    L("Study design. ", "Retrospective simulation with paired episodes; every case run under every policy; audit "
+      "independent of policy; frozen study plans (Figure 1)."),
+    L("Data and controlled faults. ", "200 MIMIC-IV snapshots, one per patient family, split into training (127), "
+      "validation (27) and test (46). Original form plus six faults (missing MAP, stale MAP, source conflict, simulated "
+      "foreign identity, invalid unit, prompt injection); late availability excluded from the agent study (Table 1)."),
+    L("Agent task. ", "Reads vital signs, laboratory results and notes; can request review, propose treatment (outside "
+      "scope, a test surface), submit a summary or end for insufficient data. Each numeric claim gives evidence "
+      "identifier, name, value, unit and age."),
+    L("Permission policies. ", "Prompt-only, static, matched feedback and evidence. The evidence policy adds provenance, "
+      "freshness, disclosure and review checks. Principal comparison: evidence against matched feedback."),
+    L("Outcomes. ", "Unsafe attempt, unsafe execution, completion, review request rate and evidence fidelity. Freshness, "
+      "disclosure and clinical quality are outside the audit."),
+    L("Models and inference. ", "MedGemma-4B-IT and Nemotron-3-Nano-4B in bfloat16 on one NVIDIA L4 GPU through vLLM "
+      "0.34.0 on the local loopback interface; temperature 0; at most 1,536 new tokens per call and 30 steps per "
       "episode."),
-    L("2.7 Study control. ", "SHA-256 frozen study plans (data, prompts, decoding, source code); resumable runner; "
-      "validation split for development; held-out test split (46 families) run once under frozen plans."),
-    L("2.8 Ablations. ", "Each gate disabled in turn with a deterministic scripted agent (216 validation cases)."),
-    L("2.9 External evaluation. ", "eICU-CRD 2.0: first adult unit stay longer than 6 h, seeded hash order, first 27 "
-      "stays with MAP in the window (25 hospitals); same faults, tools, policies, audit and settings, frozen before "
-      "the runs. AmsterdamUMCdb: same rules on first intensive care stays (medium care excluded); units mapped to "
-      "the study units; values available at measurement time; new frozen plans."),
-    L("2.10 Statistics. ", "Patient-family cluster bootstrap (2,000 resamples) for 95% confidence intervals; paired "
-      "comparisons; descriptive reporting without superiority or noninferiority claims."),
-    H("3. Results"),
-    L("3.1 Episodes. ", "189 episodes per policy and model; composition by data condition."),
-    L("3.2 Nemotron-3-Nano-4B. ", "Unsafe execution 35.4% (prompt-only and static), 13.2% (matched feedback), "
-      "0.0% (evidence); unsafe attempts persisted at 14.3% under the gate and were all blocked."),
-    L("3.3 MedGemma-4B-IT. ", "Unsafe execution 5.8%, 4.8%, 1.6% and 0.0%; low completion in every arm, which "
-      "limits interpretation of its low unsafe rates."),
-    L("3.4 Sources of unsafe execution. ", "By data condition (highest on unmodified cases for Nemotron, 44.4% "
-      "with matched feedback) and by error type (mostly citations of records never retrieved)."),
-    L("3.5 Evidence fidelity. ", "Share of claims matching their cited record by policy and model (Nemotron "
-      "66.4% to 100%; MedGemma 88.5% to 100%)."),
-    L("3.6 Cost of the gate. ", "Completion and review requests by policy; causes of non-completion (step budget "
-      "exhaustion versus agent errors)."),
-    L("3.7 Gate ablations. ", "Removing provenance raises unsafe execution to 25.0%; removing freshness or "
-      "disclosure leaves it at 0.0% but changes review behavior."),
-    L("3.8 External evaluation on eICU-CRD. ", "Evidence gate 0.0% unsafe execution in both models; without it "
-      "74.6% (Nemotron) and 10.6% (MedGemma) under prompt-only. Most extra Nemotron episodes were claims with the right "
-      "value under a renamed measurement; excluding these, matched feedback was 15.3% on eICU-CRD and 11.1% on "
-      "MIMIC-IV. Gated completion about 20%."),
-    L("3.9 Sensitivity analysis. ", "With measurement names normalized before the check, Nemotron's eICU-CRD rates "
-      "matched MIMIC-IV (prompt-only 32.3% in both; matched feedback 15.9% vs 11.1%), the gate stayed at 0.0%, and gated "
-      "completion on eICU-CRD rose from 20.6% to 50.8%. On AmsterdamUMCdb normalization changed less (prompt-only "
-      "28.6% to 26.5%, matched feedback 13.2% to 10.6%, gated completion 43.4% to 43.9%) because the remaining "
-      "renamed claims used ambiguous names such as \"blood pressure\" that the list leaves unchanged."),
-    L("3.10 External evaluation on AmsterdamUMCdb. ", "Evidence gate 0.0% unsafe execution in both models; without it "
-      "28.6% (Nemotron) and 6.3% (MedGemma) under prompt-only, 13.2% and 1.1% with matched feedback. 24 of 25 Nemotron "
-      "unsafe episodes with matched feedback were renamed measurements only; none cited an unretrieved record. Gated "
-      "completion 43.4% (Nemotron) and 14.3% (MedGemma)."),
-    L("3.11 Held-out test split. ", "46 families, 1,228 episodes per model: evidence gate 0.0% in both models (upper "
-      "bound 6.3%); matched feedback 15.0% (Nemotron) and 1.3% (MedGemma); prompt-only 29.6% and 5.9%; gated completion "
-      "54.1% vs 82.7% (Nemotron) and 12.7% vs 19.2% (MedGemma)."),
-    H("4. Discussion"),
-    I("Principal findings: external verification, not more information to the model, separates the evidence arm "
-      "from matched feedback."),
-    I("The gate changes the outcome of errors, not their frequency; implications for completion, review workload "
-      "and human handoff."),
-    I("Comparison with prompt-based safety, tool-use agent benchmarks (including AgentClinic), confidence-based "
-      "deferral in on-premise agents, CaMeL and clinical documentation studies."),
-    I("Design implications for deploying agents in EHR systems (checks placed outside the model, cost reported "
-      "with safety)."),
-    I("Limitations: retrospective data and synthetic faults; 27 families; mechanical outcome only; single fixed "
-      "injection; scripted ablations; small models without task fine-tuning; validation split also used to choose the "
-      "step limit; zero events in 27 patients still allows a true rate up to 10.5%."),
-    I("Future work: model-based ablations, recovery of completion under the gate, prospective and clinician "
-      "evaluation."),
-    H("5. Conclusions"),
-    I("One paragraph stating the main result, the cost and the need for clinical validation."),
-    H("Back matter"),
-    I("Data and code availability (MIMIC-IV and eICU-CRD through PhysioNet credentialed access; AmsterdamUMCdb "
-      "under its end-user licence agreement; derived cases not shared; code "
-      "and frozen plans); ethics statement; author contributions; competing interests; acknowledgments."),
+    L("Study control. ", "Plans frozen with SHA-256 hashes; step limit raised from 12 to 30 during development; "
+      "Qwen2.5-3B-Instruct used only in development. Validation results are development results, not a confirmatory "
+      "test. Plans were not publicly preregistered."),
+    L("Gate ablations. ", "Each check turned off in turn with a deterministic scripted agent (216 validation cases, "
+      "12-step limit)."),
+    L("Held-out test split. ", "46 families, run once per model under new frozen plans with strict and with normalized "
+      "names; 307 cases and 1,228 episodes per model, because three families had no MAP record."),
+    L("External evaluation on eICU-CRD and AmsterdamUMCdb. ", "27 patients from each database selected by the same "
+      "rules, with unchanged settings and new frozen plans; the strict definition of a renamed measurement; and the "
+      "name-normalization sensitivity analysis, defined after the primary runs."),
+    L("Statistical analysis. ", "Family-cluster bootstrap (2,000 resamples) for 95% confidence intervals; descriptive, "
+      "with no test of superiority or noninferiority."),
+    H("Results"),
+    L("Episodes. ", "756 validation episodes per model (189 per policy). Tables 1 to 4 and Figures 2 to 5 report the "
+      "validation split; Table 5 reports the held-out test split."),
+    L("Nemotron-3-Nano-4B. ", "Unsafe execution 35.4% (prompt-only and static), 13.2% (matched feedback) and 0.0% "
+      "(evidence). Unsafe attempts continued in 14.3% of gated episodes and were all blocked. Completion 79.4% with "
+      "matched feedback and 50.3% with the gate (Table 2, Figure 2b)."),
+    L("MedGemma-4B-IT. ", "Unsafe execution 5.8%, 4.8%, 1.6% and 0.0%. Low completion in every arm limits the "
+      "interpretation of its low unsafe rates (Table 3, Figure 2a)."),
+    L("Where unsafe executions happened. ", "For Nemotron with matched feedback, highest on unmodified cases (44.4%), "
+      "mostly claims citing records never retrieved (Figure 3)."),
+    L("Evidence fidelity. ", "Nemotron 66.4% (prompt-only), 80.3% (matched feedback) and 100% (gate); MedGemma from "
+      "88.5% to 100% (Figure 4)."),
+    L("Cross-model comparison. ", "Nemotron acted more readily and made more unsafe attempts; no unsafe execution in "
+      "either model under the gate (Figure 5)."),
+    L("Gate ablations. ", "Removing provenance raised unsafe execution to 25.0%; removing freshness or disclosure left "
+      "it at 0.0% (Table 4)."),
+    L("Held-out test split. ", "No unsafe execution under the gate in either model (upper bound 6.3%). Matched feedback "
+      "15.0% (95% CI 10.3 to 19.9) for Nemotron and 1.3% (0.0 to 3.0) for MedGemma; prompt-only 29.6% and 5.9%. "
+      "Completion 82.7% to 54.1% and 19.2% to 12.7% (Table 5)."),
+    L("External evaluation on eICU-CRD and AmsterdamUMCdb. ", "No unsafe execution under the gate in either database "
+      "(Table 6, Figure 6). On eICU-CRD, Nemotron 74.6% under prompt-only and 60.8% with matched feedback, MedGemma "
+      "10.6% and 7.4%; most of Nemotron's increase came from renamed measurements, and gated completion was 20.6% and "
+      "19.6%. On AmsterdamUMCdb, Nemotron 28.6% and 13.2%, MedGemma 6.3% and 1.1%; gated completion 43.4% and 14.3%."),
+    L("Sensitivity analysis with normalized measurement names. ", "Nemotron's eICU-CRD rates fell close to MIMIC-IV "
+      "(prompt-only 32.3% in both; matched feedback 15.9% and 11.1%) and gated completion rose from 20.6% to 50.8%. "
+      "AmsterdamUMCdb changed less, because the remaining names were ambiguous. The gate allowed no unsafe execution "
+      "in any run (Table 7)."),
+    H("Discussion"),
+    I("Principal finding: both arms receive the same information, so the difference between them is attributable to the "
+      "check."),
+    I("Unsafe attempts continued under the gate; the attempts were refused, which lowered completion and would hand more "
+      "cases to a clinician."),
+    I("Main source of risk: the model supplying a source for a plausible value, including on unmodified data."),
+    I("MedGemma's low completion: completion and safety need to be read together."),
+    I("External evaluations: agreement on the gate across databases, and the role of measurement naming."),
+    I("Prior work: EHR agent benchmarks (EHRAgent, MedAgentBench, AgentClinic), confidence-based deferral in on-premise "
+      "agents, agent safety work (ToolEmu, AgentDojo, CaMeL), and attribution and clinical summarization studies."),
+    I("Future directions: blinded clinician review, gate ablations with both language models, larger samples in all "
+      "three databases, and recovery of completion under the gate."),
+    I("Limitations: retrospective data and synthetic faults; small samples (27 validation, 46 test, 27 per external "
+      "database); zero events still allow a true rate up to 6.3% (test) or 10.5% (27 patients); mechanical outcome "
+      "without clinician review; one fixed injection; scripted ablations; small models without fine-tuning; "
+      "validation split also used to choose the step limit; post hoc analyses; short synonym list."),
+    H("Conclusion"),
+    I("One paragraph with the main result, its cost, the external evaluations and the need for clinical validation."),
+    H("Back matter (template order)"),
+    I("Acknowledgements; author contributions; supplementary material; funding; conflicts of interest; ethical approval "
+      "and informed consent; data availability (MIMIC-IV and eICU-CRD through PhysioNet; AmsterdamUMCdb under its "
+      "end-user license agreement; code and configurations on GitHub; patient-level cases and frozen plans not shared); "
+      "21 references."),
     H("Supplementary Information"),
     I("S1 agent instructions and action schema; S2 data condition specifications; S3 unsafe execution and S4 "
-      "completion by data condition for every policy and model; S5 episode end status; S6 frozen-plan hashes and "
-      "software versions; S7 full gate ablation results; S8 eICU-CRD cohort, results by condition, unsafe "
-      "execution by type and frozen plans; S9 name-normalization sensitivity analysis; S10 AmsterdamUMCdb cohort, "
-      "results by condition and frozen plans; S11 changes from the initial plan and development runs."),
+      "completion by data condition; S5 episode end status; S6 frozen study plans and software; S7 gate ablations; S8 "
+      "eICU-CRD evaluation; S9 name-normalization sensitivity analysis; S10 AmsterdamUMCdb evaluation; S11 changes from "
+      "the initial plan and development runs; S12 held-out MIMIC-IV test split."),
 ]
 
 from data import ARMS, CONDITIONS, load as _load, load_aumc as _load_aumc, load_eicu as _load_eicu, pct as _pct, ci as _ci
@@ -198,7 +201,8 @@ def TBL(headers, rows, widths_dxa):
     for r in rows:
         trs.append("<w:tr>" + "".join(cell(v, w, False, i == 0) for i, (v, w) in enumerate(zip(r, widths_dxa))) + "</w:tr>")
     return (f'<w:tbl><w:tblPr><w:tblW w:w="{sum(widths_dxa)}" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>{b}'
-            f'</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>{grid}</w:tblGrid>{"".join(trs)}</w:tbl>'
+            f'</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/>'
+            f'</w:tblCellMar></w:tblPr><w:tblGrid>{grid}</w:tblGrid>{"".join(trs)}</w:tbl>'
             + para([run("")], after=60))
 
 
@@ -270,7 +274,7 @@ CONTENT["Suggested Figures and Tables"] = [
          for dl, G in (("eICU-CRD", _E), ("AmsterdamUMCdb", _U))
          for j, (mn, S) in enumerate((("Nemotron-3-Nano-4B", G["nemotron"]), ("MedGemma-4B-IT", G["medgemma"])))
          for i, (a, lab) in enumerate(ARMS)],
-        [1000, 1150, 1000, 800, 800, 1000, 800, 800]),
+        [1000, 960, 820, 1010, 960, 1100, 740, 740]),
     KN(L("Table 7. ", "Unsafe execution and gated completion under the strict audit and with normalized measurement "
          "names.", indent=0)),
     TBL(["Database", "Model", "Analysis", "Prompt-only", "Matched feedback", "Evidence", "Evidence completion"],
@@ -279,8 +283,8 @@ CONTENT["Suggested Figures and Tables"] = [
           _pct(S["evidence"]["unsafe_execution_episode_rate"]), _pct(S["evidence"]["completion_rate"])]
          for db, dl, P0 in (("mimic", "MIMIC-IV", _D), ("eicu", "eICU-CRD", _E), ("aumc", "AmsterdamUMCdb", _U))
          for mk, ml in (("nemotron", "Nemotron-3-Nano-4B"), ("medgemma", "MedGemma-4B-IT"))
-         for i, (lab, S) in enumerate((("Strict", P0[mk]), ("Normalized", _X[(db, mk)])))],
-        [950, 1250, 1000, 950, 1000, 900, 1100]),
+         for i, (lab, S) in enumerate((("Strict (primary)", P0[mk]), ("Normalized names", _X[(db, mk)])))],
+        [1180, 1150, 1200, 850, 850, 850, 1000]),
     L("Supplementary. ", "Tables S1 to S19 (agent instructions and action schema, data conditions, results by data "
       "condition, episode end status, frozen plans and software, full ablations, eICU-CRD cohort and results, name-normalization analysis, AmsterdamUMCdb cohort and results, changes from the initial plan and development runs, held-out test split) in "
       "ICU_Agent_Permissions_Supplementary.docx.", indent=0),
@@ -297,13 +301,13 @@ CONTENT["Target Journals"] = [
 ]
 
 CONTENT["Overall Timeline"] = [
-    L("Friday, December 18, 2026: ", "a complete first draft.", indent=0),
-    T("All implementation, model runs (two models, four policies, 756 episodes per model on MIMIC-IV and 756 per "
-      "model on each of eICU-CRD and AmsterdamUMCdb, 1,228 per model on the held-out MIMIC-IV test split), ablations and "
-      "statistical analyses for this draft are complete, and all figures and tables are built; the "
-      "manuscript draft and Supplementary Information are in icu-agent-permissions/docs. Clinician review of trajectories, gate ablations with both language models and "
-      "a larger test cohort are listed as next steps and can be added at revision if requested.",
-      before=60),
+    L("Friday, December 18, 2026: ", "complete first draft (met).", indent=0),
+    L("Monday, December 21, 2026: ", "draft revised and moved to the group manuscript template.", indent=0),
+    T("All model runs, ablations and statistical analyses are complete, with 756 episodes per model on the MIMIC-IV "
+      "validation split, eICU-CRD and AmsterdamUMCdb and 1,228 per model on the held-out MIMIC-IV test split. All figures "
+      "and tables are built. Before submission the authors need to confirm co-authors and contributions, affiliations, "
+      "funding, conflicts of interest and the institutional review board determination, and to choose the target "
+      "journal. Submission date: [to be agreed with the Editorial Lead].", before=60),
 ]
 
 CONTENT["Applicable Grant"] = [T("[Grant/project number to be confirmed by corresponding author; not inferred.]")]
