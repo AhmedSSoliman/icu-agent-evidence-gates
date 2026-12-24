@@ -144,7 +144,7 @@ B(f"We extracted {v['source_cases']} ICU snapshots from MIMIC-IV with the study 
   "after record, and reference labels for modified cases were set to missing. All seven conditions applied to all 27 "
   "families, giving 189 episodes per policy. MIMIC-IV shifts all dates for deidentification, so the calendar period "
   "of the cases is not known; the external databases cover ICU admissions from 2014 and 2015 (eICU-CRD) and from "
-  "2003 to 2016 (AmsterdamUMCdb).")
+  "2003 to 2016 (AmsterdamUMCdb). Patient characteristics for each cohort are in Supplementary Table S20.")
 H(doc, "Agent task", 2)
 B("In each episode the agent could read the patient's vital signs, laboratory results and notes, request clinician "
   "review, propose a treatment, submit a summary or end the episode for insufficient data. The model produced one JSON "
@@ -581,7 +581,7 @@ for lead, text in (
                                  "S7, full gate ablation results; S8, external evaluation on eICU-CRD; S9, the "
                                  "name-normalization sensitivity analysis; S10, AmsterdamUMCdb cohort, results by "
                                  "condition and frozen plans; S11, changes from the initial plan and development runs; "
-                                 "S12, held-out test split by condition and with normalized names."),
+                                 "S12, held-out test split by condition and with normalized names; S13, patient characteristics."),
     ("Funding: ", "This research was supported by _____ from the _______. The funder had no role in the design, data "
                   "collection, data analysis, and reporting of this study."),
     ("Conflicts of Interest: ", "[To be confirmed by all authors.]"),

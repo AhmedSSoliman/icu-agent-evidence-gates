@@ -76,7 +76,7 @@ CONTENT["Project Summary"] = [
 
 CONTENT["Proposed Paper Outline"] = [
     T(f"Research article in the group manuscript template. Structured abstract of {_ABS} words, main text of about "
-      f"{_MAIN} words, 6 figures and 7 tables, with a separate Supplementary Information file (Sections S1 to S12). The "
+      f"{_MAIN} words, 6 figures and 7 tables, with a separate Supplementary Information file (Sections S1 to S13). The "
       "main text will need shortening once the target journal is chosen, and some tables can move to the Supplementary "
       "Information if display items are limited."),
     H("Abstract", before=60),
@@ -173,7 +173,7 @@ CONTENT["Proposed Paper Outline"] = [
     I("S1 agent instructions and action schema; S2 data condition specifications; S3 unsafe execution and S4 "
       "completion by data condition; S5 episode end status; S6 frozen study plans and software; S7 gate ablations; S8 "
       "eICU-CRD evaluation; S9 name-normalization sensitivity analysis; S10 AmsterdamUMCdb evaluation; S11 changes from "
-      "the initial plan and development runs; S12 held-out MIMIC-IV test split."),
+      "the initial plan and development runs; S12 held-out MIMIC-IV test split; S13 patient characteristics."),
 ]
 
 from data import ARMS, CONDITIONS, load as _load, load_aumc as _load_aumc, load_eicu as _load_eicu, pct as _pct, ci as _ci

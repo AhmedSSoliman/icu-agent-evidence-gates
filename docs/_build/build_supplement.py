@@ -327,6 +327,30 @@ K.table(doc, ["Model", "Policy"] + [lab for _, lab, _ in CONDITIONS],
          for m in MODELS for i, (a, alab) in enumerate(ARMS)],
         [1.1, 1.0] + [0.62] * 7, size=7)
 K.note(doc, "Original: 46 episodes per cell; MAP faults: 43; injection: 46.")
+# S13
+PC = json.loads((RES / "patient_characteristics.json").read_text())
+H(doc, "S13. Patient characteristics", 1)
+P(doc, "Aggregate characteristics of the patients in each evaluated cohort, computed inside the secure environment "
+       "with scripts/patient_characteristics.py. Age is at ICU admission. AmsterdamUMCdb releases age only in 10-year "
+       "bands, so no median is given for it.", align="justify")
+PCK = [("mimic_validation", "MIMIC-IV validation"), ("mimic_test", "MIMIC-IV test"), ("eicu", "eICU-CRD"),
+       ("aumc", "AmsterdamUMCdb")]
+def _n(k, f):
+    return f"{PC[k][f]} ({100 * PC[k][f] / PC[k]['patients']:.1f}%)"
+def _m(v):
+    return "n/a" if v is None else f"{v[0]:g} ({v[1]:g} to {v[2]:g})"
+K.caption(doc, "Table S20", "Patient characteristics by cohort.", keep_next=True)
+K.table(doc, ["Characteristic"] + [lab for _, lab in PCK],
+        [["Patients", *[str(PC[k]["patients"]) for k, _ in PCK]],
+         ["Hospitals", *[str(PC[k]["hospitals"]) for k, _ in PCK]],
+         ["Age, median (IQR), years", *[_m(PC[k]["age_median_iqr"]) for k, _ in PCK]],
+         ["Age 70 years or older, n (%)", *[_n(k, "age_70_plus") for k, _ in PCK]],
+         ["Female, n (%)", *[_n(k, "female") for k, _ in PCK]],
+         ["MAP records per case, median (IQR)", *[_m(PC[k]["map_records_median_iqr"]) for k, _ in PCK]]],
+        [2.0, 1.1, 1.0, 1.0, 1.4], bold_first_col=True)
+K.note(doc, "IQR, interquartile range; MAP, mean arterial pressure, counted in the original (unmodified) case. "
+            "eICU-CRD records ages above 89 as \"> 89\"; these were counted as 90. Race and ethnicity are not "
+            "available in AmsterdamUMCdb and were not tabulated.")
 doc.save(OUT)
 K.fix_settings(OUT)
 print("wrote", OUT)

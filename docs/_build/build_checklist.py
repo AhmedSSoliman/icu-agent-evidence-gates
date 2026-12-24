@@ -107,11 +107,11 @@ MAIN = [
     # Results
     ["16a", "Flow of data, with counts", "M, Results, Episodes; Held-out test split; Figure 1",
      "Episode counts per split and database"],
-    ["16b", "Characteristics by source and split, dates, sample size", "M, Table 1; External evaluation; S8; S10",
-     f"{GAP}: patient characteristics (age, sex) are not tabulated"],
+    ["16b", "Characteristics by source and split, dates, sample size", "M, Table 1; External evaluation; S13 (Table S20)",
+     "Age, sex, hospitals, MAP records per cohort"],
     ["16c", "Comparison of development and evaluation data", "M, External evaluation; Discussion",
      "Record structure and naming differences described; no table"],
-    ["16d", "Participants and outcome events per analysis", "M, Tables 2 to 7; S3 to S12", ""],
+    ["16d", "Participants and outcome events per analysis", "M, Tables 2 to 7; S3 to S13", ""],
     ["17", "Performance by pre-specified metrics", "M, Results; Tables 2 to 7; Figures 2 to 6", ""],
     ["18", "LLM updating", "N/A", "No updating"],
     # Discussion
