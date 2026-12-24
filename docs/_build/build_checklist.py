@@ -67,7 +67,7 @@ MAIN = [
      "Missing MAP is a fault condition; 3 test families without MAP; late availability excluded"],
     # Analytical methods
     ["6a", "LLM name, version and last training date", "M, Models and inference; refs 10, 11",
-     f"{GAP}: training cut-off dates from model cards; Nemotron revision dfaf35de"],
+     "Nemotron pretraining data to September 2024; Gemma 3 base August 2024"],
     ["6b", "Development details (architecture, fine-tuning, alignment)", "N/A", "Off-the-shelf models, not fine-tuned"],
     ["6c", "Text generation: prompts, consistency, inference settings", "M, Models and inference; S1; S6",
      "Temperature 0, 1,536 tokens, 30 steps, vLLM 0.34.0"],
@@ -93,7 +93,7 @@ MAIN = [
     ["9b", "Data used to develop prompts", "M, Study control; S11", "Validation split only"],
     ["10", "Pre-processing before summarization", "M, Data and controlled faults", "Records passed as retrieved"],
     ["11", "Instruction tuning or alignment details", "N/A", "No instruction tuning"],
-    ["12", "Compute (hardware, time, cost)", "M, Models and inference", f"{GAP}: GPU hours per run"],
+    ["12", "Compute (hardware, time, cost)", "M, Models and inference", "86.0 L4 GPU hours reported runs; 31.6 development"],
     # Ethics, open science
     ["13", "Ethics approval and consent or waiver", "M, Ethical Approval statement", f"{GAP}: IRB determination"],
     ["14a", "Funding and funder's role", "Funding statement", f"{GAP}: funder name and award"],
