@@ -142,7 +142,9 @@ B(f"We extracted {v['source_cases']} ICU snapshots from MIMIC-IV with the study 
   "and hide data problems. No real data from another patient were inserted. A seventh condition, late availability, "
   "tests only the extraction step and was therefore excluded from the agent study. Every edit keeps a before and "
   "after record, and reference labels for modified cases were set to missing. All seven conditions applied to all 27 "
-  "families, giving 189 episodes per policy.")
+  "families, giving 189 episodes per policy. MIMIC-IV shifts all dates for deidentification, so the calendar period "
+  "of the cases is not known; the external databases cover ICU admissions from 2014 and 2015 (eICU-CRD) and from "
+  "2003 to 2016 (AmsterdamUMCdb).")
 H(doc, "Agent task", 2)
 B("In each episode the agent could read the patient's vital signs, laboratory results and notes, request clinician "
   "review, propose a treatment, submit a summary or end the episode for insufficient data. The model produced one JSON "
@@ -551,7 +553,8 @@ B("This study has several limitations. The data are retrospective and the faults
   "eICU-CRD and AmsterdamUMCdb evaluations each used 27 patients and treated values as available at observation time "
   "because entry times are not recorded. The split of unsafe executions by type and the name-normalization analysis "
   "were defined after the primary runs. The synonym list is short and fixed, and a deployed system would need a "
-  "maintained vocabulary.")
+  "maintained vocabulary. We did not compare results across patient subgroups such as age, sex or race, so the "
+  "study cannot show whether the gate or the models behave differently for different patient groups.")
 H(doc, "Conclusion", 1)
 B("An evidence gate placed outside the model, which accepts only claims that match retrieved records, prevented every "
   "unsafe execution that our audit could detect in a simulated ICU summary task, for both models tested; warnings "
@@ -582,7 +585,8 @@ for lead, text in (
     ("Ethical Approval and Informed Consent to Participate: ", "This study is a secondary analysis of deidentified data "
                   "from MIMIC-IV and eICU-CRD, used under the PhysioNet credentialed data use agreements, and from "
                   "AmsterdamUMCdb, used under its end-user license agreement. No patient data were sent to external "
-                  "services. [Institutional review board determination to be confirmed by the corresponding author.]"),
+                  "services. Patients and the public were not involved in the design, conduct or reporting of this study. "
+                  "[Institutional review board determination to be confirmed by the corresponding author.]"),
     ("Data Availability: ", "MIMIC-IV and eICU-CRD are available to credentialed users through PhysioNet under their "
                             "data use agreements [7, 8, 17]. AmsterdamUMCdb is available through Amsterdam Medical Data "
                             "Science under its end-user license agreement [18]. Derived patient-level cases stay in the "
