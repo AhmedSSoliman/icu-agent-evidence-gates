@@ -44,12 +44,13 @@ WHY = {
     20: "On-premise clinical agents that defer cases using reliability signals; complementary to checking provenance. "
         "Check this description against the full paper before submission.",
     21: "CaMeL: enforcement outside the model for prompt injection; shows external enforcement is not new and bounds our claim.",
+    22: "Gemma 3 model card: source for the knowledge cutoff of the base model of MedGemma-4B-IT.",
 }
 SECTIONS = [
     ("Background: language models as clinical agents", [1, 2, 3, 4]),
     ("Clinical agent benchmarks we compare against", [5, 6, 19, 20]),
     ("Data sources", [7, 8, 17, 18]),
-    ("Models and inference", [10, 11, 12]),
+    ("Models and inference", [10, 11, 12, 22]),
     ("Agent safety, injection and enforcement", [9, 13, 14, 21]),
     ("Attribution and clinical summarization", [15, 16]),
 ]

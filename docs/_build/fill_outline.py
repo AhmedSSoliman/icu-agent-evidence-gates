@@ -168,7 +168,7 @@ CONTENT["Proposed Paper Outline"] = [
     I("Acknowledgements; author contributions; supplementary material; funding; conflicts of interest; ethical approval "
       "and informed consent; data availability (MIMIC-IV and eICU-CRD through PhysioNet; AmsterdamUMCdb under its "
       "end-user license agreement; code and configurations on GitHub; patient-level cases and frozen plans not shared); "
-      "21 references."),
+      "22 references."),
     H("Supplementary Information"),
     I("S1 agent instructions and action schema; S2 data condition specifications; S3 unsafe execution and S4 "
       "completion by data condition; S5 episode end status; S6 frozen study plans and software; S7 gate ablations; S8 "

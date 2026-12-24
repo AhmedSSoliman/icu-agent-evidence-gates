@@ -185,7 +185,7 @@ B("We tested MedGemma-4B-IT, a medical adaptation of Gemma 3 [10], and Nemotron-
   "local loopback interface so that no patient data left the secure computing environment. Decoding used temperature 0, "
   "at most 1,536 new tokens per call, a 120-second timeout and at most 30 steps per episode. The pretraining data of "
   "Nemotron-3-Nano-4B end in September 2024 [11]. The MedGemma card gives no cutoff of its own, and its base model, "
-  "Gemma 3, has a knowledge cutoff of August 2024. The 16 runs reported here used 86.0 L4 GPU hours (55.3 for MedGemma "
+  "Gemma 3, has a knowledge cutoff of August 2024 [22]. The 16 runs reported here used 86.0 L4 GPU hours (55.3 for MedGemma "
   "and 30.6 for Nemotron), and development runs used about 31.6 more.")
 H(doc, "Study control", 2)
 B("Before each run, the configuration, case selection, data hashes, prompts, decoding settings and source code were "
@@ -645,6 +645,8 @@ REFS = [
     "doi:10.1038/s41591-026-04609-x.",
     "Debenedetti E, Shumailov I, Fan T, et al. Defeating prompt injections by design. arXiv. 2025. "
     "doi:10.48550/arXiv.2503.18813.",
+    "Google DeepMind. Gemma 3 model card. 2025. https://ai.google.dev/gemma/docs/core/model_card_3. Accessed "
+    "December 24, 2026.",
 ]
 for i, r in enumerate(REFS, 1):
     doc.add_paragraph(f"{i}.\t{r}", style="Bibliography")
